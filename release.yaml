@@ -1,0 +1,48 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: warehouse-app
+  namespace: warehouse-app
+spec:
+  interval: 5m0s
+  url: https://github.com/pauldjmetsi/nkp-warehouse-deploy
+  ref:
+    branch: main
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: warehouse-app
+  # IMPORTANT: This must be the namespace where you want the app to live
+  namespace: warehouse-app
+spec:
+  driftDetection:
+    mode: enabled
+  interval: 5m
+  chart:
+    spec:
+      chart: ./warehouse-chart
+      version: "0.1.0"
+      sourceRef:
+        kind: GitRepository
+        name: warehouse # Use the exact name you gave it in NKP
+        namespace: warehouse-app # Or wherever the GitRepository object lives
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  # This is where you can override your values.yaml for the workshop
+  values:
+    replicaCount: 1
+    image:
+      repository: ghcr.io/pauldjmetsi/warehouse-api
+      tag: v1
+    database:
+      url: "postgres://db-01.warehouse.internal:5432/inventory"
+    apiKeys:
+      warehouseApiKey: "super-secret-key-123"
+    ingress:
+      host: "warehouse.10.2.0.72.nip.io"

@@ -1,0 +1,20 @@
+# values.yaml
+image:
+  repository: ghcr.io/pauldjmetsi/warehouse-api
+  tag: v1
+
+database:
+  url: "postgres://prod-db-01.warehouse.internal:5432/inventory"
+
+# Secrets are defined here, but note: Helm values are visible in Git!
+apiKeys:
+  warehouseApiKey: "super-secret-key-123"
+
+service:
+  port: 80
+
+ingress:
+  enabled: true
+  issuer: "selfsigned-issuer"
+  host: "warehouse-prod.10.2.0.72.nip.io"
+  tlsSecret: "warehouse-tls"
